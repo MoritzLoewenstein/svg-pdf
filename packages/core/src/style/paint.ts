@@ -12,7 +12,7 @@ import type {
     TextTransform,
 } from '../types';
 import { parseFloats } from '../geometry/matrix';
-import { CSS_NAMED_COLORS, parseSvgColor, resolveCurrentColor } from './color';
+import { CSS_NAMED_COLORS, parsePaintColor, resolveCurrentColor } from './color';
 import { resolveGradientDef, type GradientDef } from './gradient';
 import { URL_REF_RE } from './refs';
 import { type CssRule, readCssOnly, readPresentation } from './stylesheet';
@@ -267,6 +267,20 @@ export const applyTextTransform = (text: string, transform: TextTransform): stri
 export const hasUnencodableChar = (text: string): boolean =>
     Array.from(text).some((ch) => (ch.codePointAt(0) ?? 0) > 255);
 
+// Combine alpha at draw time because a child can override the color and paint opacity independently.
+export const paintForDrawing = (paint: ShapePaint): ShapePaint => {
+    const result = { ...paint };
+    for (const name of ['fill', 'stroke'] as const) {
+        const color = paint[name];
+        if (color && 'r' in color && 'alpha' in color && typeof color.alpha === 'number') {
+            const { r, g, b } = color;
+            result[name] = { r, g, b };
+            result[`${name}Opacity`] *= color.alpha;
+        }
+    }
+    return result;
+};
+
 // Resolves fill/stroke, falling back to `inherited` for anything unset on `el`.
 export const resolvePaint = (el: Element, inherited: ShapePaint, ctx: PaintContext): ShapePaint => {
     const resolveColorAttr = (name: string, currentValue: Paint): Paint => {
@@ -294,7 +308,7 @@ export const resolvePaint = (el: Element, inherited: ShapePaint, ctx: PaintConte
             ctx.warnings.push(`${name}="${trimmed}" reference target not found and was skipped`);
             return null;
         }
-        return parseSvgColor(trimmed);
+        return parsePaintColor(trimmed);
     };
 
     const opacityOf = (name: string, current: number): number => {

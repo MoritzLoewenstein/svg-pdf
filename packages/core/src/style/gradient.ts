@@ -1,5 +1,11 @@
 import { IDENTITY_MATRIX, type Matrix2D, parseTransformList } from '../geometry/matrix';
-import { CSS_NAMED_COLORS, parseSvgColor, resolveCurrentColor, type RgbColor } from './color';
+import {
+    CSS_NAMED_COLORS,
+    parsePaintColor,
+    resolveCurrentColor,
+    type PaintColor,
+    type RgbColor,
+} from './color';
 import { MAX_USE_DEPTH, resolveHref } from './refs';
 import { type CssRule, readPresentation } from './stylesheet';
 
@@ -68,18 +74,21 @@ const resolveInheritedStopColor = (
             continue;
         }
         if (trimmed === 'currentColor') return resolveCurrentColor(node as Element, cssRules);
-        return parseSvgColor(raw) ?? CSS_NAMED_COLORS.black;
+        return parsePaintColor(raw) ?? CSS_NAMED_COLORS.black;
     }
     return CSS_NAMED_COLORS.black;
 };
 
-const resolveStopColor = (stopEl: Element, cssRules: readonly CssRule[] | undefined): RgbColor => {
+const resolveStopColor = (
+    stopEl: Element,
+    cssRules: readonly CssRule[] | undefined,
+): PaintColor => {
     const raw = readPresentation(stopEl, 'stop-color', cssRules);
     if (raw === null) return CSS_NAMED_COLORS.black;
     const trimmed = raw.trim();
     if (trimmed === 'inherit') return resolveInheritedStopColor(stopEl, cssRules);
     if (trimmed === 'currentColor') return resolveCurrentColor(stopEl, cssRules);
-    return parseSvgColor(raw) ?? CSS_NAMED_COLORS.black;
+    return parsePaintColor(raw) ?? CSS_NAMED_COLORS.black;
 };
 
 const readGradientStops = (
@@ -97,11 +106,11 @@ const readGradientStops = (
         );
         const offset = Math.max(rawOffset, previousOffset);
         previousOffset = offset;
-        const color = resolveStopColor(child, cssRules);
+        const { alpha = 1, ...color } = resolveStopColor(child, cssRules);
         const opacityRaw = readPresentation(child, 'stop-opacity', cssRules);
         const opacity =
             opacityRaw === null ? 1 : Math.min(1, Math.max(0, parseFloat(opacityRaw) || 0));
-        stops.push({ offset, color, opacity });
+        stops.push({ offset, color, opacity: opacity * alpha });
     }
     return stops;
 };
