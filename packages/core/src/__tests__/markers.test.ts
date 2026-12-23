@@ -14,6 +14,15 @@ describe('parseSvgDocument (markers)', () => {
         expect(doc.markers.get('m')).toBeDefined();
     });
 
+    it('does not draw a marker definition outside defs as page content', () => {
+        const doc = parseSvgDocument(`<svg viewBox="0 0 20 20">
+            <marker id="m"><circle r="1"/></marker>
+            <path d="M0 0L10 10" marker-end="url(#m)"/>
+        </svg>`);
+        expect(doc.instructions.map((i) => i.type)).toEqual(['shape', 'marker']);
+        expect(doc.markers.get('m')?.instructions).toHaveLength(1);
+    });
+
     it('supports the `marker` shorthand for all three positions', () => {
         const doc = parseSvgDocument(
             '<svg viewBox="0 0 100 100"><defs><marker id="m" markerWidth="4" markerHeight="4"><circle cx="2" cy="2" r="2"/></marker></defs><line x1="0" y1="0" x2="10" y2="0" style="marker:url(#m)"/></svg>',
