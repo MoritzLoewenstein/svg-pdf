@@ -117,7 +117,7 @@ const warnUnsupportedSpreadMethod = (el: Element, warnings: string[] | undefined
 };
 
 /*
- * `stop-opacity` isn't currently honored — a PDF shading function's stops
+ * `@svg-pdf/libpdf` doesn't currently honor `stop-opacity` — a PDF shading function's stops
  * carry only RGB, no per-stop alpha; reproducing varying transparency along
  * a gradient needs a luminosity soft mask, which `@libpdf/core` doesn't
  * expose an API for yet (same root cause as the `<mask>` gap documented in
@@ -131,7 +131,9 @@ const warnUnsupportedStopOpacity = (
     warnings: string[] | undefined,
 ): void => {
     if (stops.some((stop) => stop.opacity !== 1)) {
-        warnings?.push('stop-opacity is not supported and stops were drawn fully opaque instead');
+        warnings?.push(
+            'Renderers without stop-opacity support may draw gradient stops fully opaque',
+        );
     }
 };
 

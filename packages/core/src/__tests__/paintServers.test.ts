@@ -146,11 +146,12 @@ describe('parseSvgDocument (gradients)', () => {
         expect(doc.warnings).toEqual([]);
     });
 
-    it('warns when any stop has stop-opacity less than 1 (drawn fully opaque instead)', () => {
+    it('preserves stop opacity without asserting how the renderer drew it', () => {
         const doc = parseSvgDocument(
             '<svg viewBox="0 0 100 100"><defs><linearGradient id="g"><stop offset="0" stop-color="#ff0000" stop-opacity="1"/><stop offset="1" stop-color="#0000ff" stop-opacity="0"/></linearGradient></defs><rect width="10" height="10" fill="url(#g)"/></svg>',
         );
-        expect(doc.warnings.some((w) => w.includes('stop-opacity'))).toBe(true);
+        expect(doc.gradients.get('g')?.stops.map((stop) => stop.opacity)).toEqual([1, 0]);
+        expect(doc.warnings).toEqual([expect.stringContaining('without stop-opacity support')]);
     });
 
     it('does not warn when every stop-opacity is 1 (or unset)', () => {
