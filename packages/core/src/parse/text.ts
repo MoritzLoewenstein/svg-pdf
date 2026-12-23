@@ -61,7 +61,7 @@ function resolveTextFillAndWarn(
     }
     if (hasUnencodableChar(text)) {
         ctx.warnings.push(
-            '<text> contains characters outside the basic Latin/Latin-1 range (e.g. CJK, Arabic, emoji) that standard PDF fonts cannot render and were shown blank',
+            '<text> contains characters outside the basic Latin/Latin-1 range that may require a font with additional glyphs',
         );
     }
     // Only fires when a stroke is actually set on text (rare), so it stays quiet for the overwhelming majority of SVGs that don't.
