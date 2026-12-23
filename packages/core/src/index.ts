@@ -119,3 +119,5 @@ export type { MarkerOrient, MarkerUnits, MarkerViewBox } from './style/marker';
 export type { FontFaceDef } from './style/stylesheet';
 
 export { parseSvgDocument, parseSvgRoot, resolveSvgSize } from './parse/document';
+export type { SvgRenderer } from './render/drawing';
+export { renderSvg } from './render/render';

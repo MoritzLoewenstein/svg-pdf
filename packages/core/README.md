@@ -4,7 +4,9 @@ This is a patched fork of [`@svg-pdf/core`](https://github.com/delylabs/svg-pdf/
 
 Parses an SVG document into a flat instruction list that isn't tied to any specific PDF library — no DOM/canvas rendering involved, so it runs the same in Node, the browser, and a Web Worker.
 
-On its own, this package doesn't produce a PDF file — it just reads SVG and hands back a neutral, structured description of what to draw (shapes, gradients, text, etc., plus a list of anything it had to skip). Turning that into an actual PDF is the job of a separate **adapter** package, one per PDF library — for example [`@svg-pdf/libpdf`](https://www.npmjs.com/package/@svg-pdf/libpdf), which targets [`@libpdf/core`](https://libpdf.documenso.com/). This split exists so the parsing logic isn't tied to any one PDF library, and so it can run somewhere a full DOM isn't available, like a Web Worker.
+`renderSvg(renderer, markup, { x, y, width, height })` parses and draws synchronously, returning warning strings. Core resolves viewports, normalized paths, paint, clips, markers, nested SVG and text placement. It never writes PDF operators. `parseSvgDocument` remains available for consumers that need the instruction list.
+
+Implement `SvgRenderer` in the target engine. Measure and draw with the same font, implement graphics state and drawing operations, and call the tile callback inside the tile's own resource scope. A gradient can set the active paint or return a callback that core invokes after clipping to the fill path. The jsPDF and PDFKit forks supply their renderers through their own `/svg` entry points. No browser document or external resource loading is required.
 
 ## Install
 

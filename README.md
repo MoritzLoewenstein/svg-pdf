@@ -1,8 +1,6 @@
 # svg-pdf
 
-`@svg-pdf/core` — a worker-safe SVG-to-PDF vector parser that isn't tied to any specific PDF library.
-
-**Status:** early (`0.x`), published to npm — [`@svg-pdf/core`](https://www.npmjs.com/package/@svg-pdf/core), [`@svg-pdf/libpdf`](https://www.npmjs.com/package/@svg-pdf/libpdf).
+This fork builds [`@moritzloewenstein/svg-pdf`](packages/core/README.md). Its shared renderer handles SVG parsing, paint, geometry and text layout in Node, workers and browsers. The jsPDF and PDFKit forks implement the drawing operations in their own `/svg` entry points. Both expose `renderSvg(doc, markup, { x, y, width, height, font? })` and return warnings synchronously.
 
 ## Motivation
 
@@ -10,9 +8,9 @@ Turning an SVG into a real PDF vector — not a rasterized image, so it stays sh
 
 For real vector embedding specifically, two established options exist, each tied to one PDF library: [`svg2pdf.js`](https://github.com/yWorks/svg2pdf.js) (paired with `jsPDF`, browser-oriented) and [`svg-to-pdfkit`](https://github.com/alafr/SVG-to-PDFKit) (paired with `PDFKit`, Node-oriented and DOM-free). Both are mature, widely used tools, but `svg2pdf.js`'s architecture has two specific constraints that partly motivated svg-pdf's own design: two of its modules call `document.createElement`/`document.implementation.createHTMLDocument` directly, so it can't run in a Web Worker, and its drawing calls are written straight against `jsPDF`'s API, so targeting a different PDF library means rewriting that layer.
 
-svg-pdf takes a different structural approach: a DOM-free core (`DOMParser` only) that parses SVG into a neutral instruction list, plus separate **adapter** packages that translate that list into calls for one specific PDF library. Anything the parser can't handle is skipped individually with a collected warning instead of failing the whole conversion.
+Core can also return a neutral instruction list through `parseSvgDocument`. The upstream libpdf example below uses that lower-level interface.
 
-## Usage
+## Upstream libpdf example
 
 ```
 npm install @svg-pdf/libpdf @libpdf/core
@@ -37,11 +35,9 @@ See [`docs/usage.md`](docs/usage.md) for the full API (page size/orientation/mar
 
 ```
 packages/
-  core/     @svg-pdf/core     Parses SVG into a flat instruction list.
-  libpdf/   @svg-pdf/libpdf   Adapter for @libpdf/core.
+  core/     @moritzloewenstein/svg-pdf   Parses and renders SVG through SvgRenderer.
+  libpdf/   @svg-pdf/libpdf              Adapter for @libpdf/core.
 ```
-
-Future adapters follow the same pattern, named after the library they target, for example: `@svg-pdf/jspdf`, `@svg-pdf/pdfkit`, etc.
 
 > `@libpdf/core` is named here only to describe compatibility — svg-pdf is not affiliated with or endorsed by that project.
 

@@ -112,8 +112,10 @@ export const parseSvgRoot = (svgText: string): Element => {
 };
 
 // Parses SVG text into natural size + a flat instruction list ready for `embed.ts`.
-export const parseSvgDocument = (svgText: string): ParsedSvgDocument => {
-    const root = parseSvgRoot(svgText);
+export const parseSvgDocument = (svgText: string): ParsedSvgDocument =>
+    parseRoot(parseSvgRoot(svgText)).svg;
+
+export const parseRoot = (root: Element) => {
     const size = resolveSvgSize(root);
     const warnings: string[] = [];
     const instructions: SvgInstruction[] = [];
@@ -146,5 +148,8 @@ export const parseSvgDocument = (svgText: string): ParsedSvgDocument => {
         walkNode(child, rootPaint, rootCtx, IDENTITY_MATRIX);
     }
 
-    return { ...size, instructions, warnings, gradients, patterns, markers, fontFaces };
+    return {
+        svg: { ...size, instructions, warnings, gradients, patterns, markers, fontFaces },
+        idMap,
+    };
 };
