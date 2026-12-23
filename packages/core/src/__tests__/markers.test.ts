@@ -4,6 +4,25 @@ import { parseSvgDocument } from '..';
 import { markersOf } from './helpers';
 
 describe('parseSvgDocument (markers)', () => {
+    it.each([
+        ['markers', ['marker', 'both']],
+        ['stroke markers', ['stroke', 'marker', 'fill']],
+        ['fill markers', ['fill', 'marker', 'stroke']],
+        ['normal', ['both', 'marker']],
+    ] as const)('orders marker instructions for paint-order="%s"', (order, expected) => {
+        const doc = parseSvgDocument(`<svg viewBox="0 0 20 20">
+            <defs><marker id="m"><circle r="1"/></marker></defs>
+            <path d="M0 0L10 10H0Z" stroke="blue" fill="red" marker-start="url(#m)" paint-order="${order}"/>
+        </svg>`);
+        expect(doc.warnings).toEqual([]);
+        expect(
+            doc.instructions.map((i) => {
+                if (i.type !== 'shape') return i.type;
+                return i.fill && i.stroke ? 'both' : i.fill ? 'fill' : 'stroke';
+            }),
+        ).toEqual(expected);
+    });
+
     it('emits a marker instruction per vertex for marker-start/-mid/-end', () => {
         const doc = parseSvgDocument(
             '<svg viewBox="0 0 100 100"><defs><marker id="m" markerWidth="4" markerHeight="4"><circle cx="2" cy="2" r="2"/></marker></defs><path d="M0,0 L50,0 L50,50" marker-start="url(#m)" marker-mid="url(#m)" marker-end="url(#m)"/></svg>',

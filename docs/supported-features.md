@@ -42,7 +42,7 @@ This page lists which SVG features svg-pdf can turn into a PDF, which ones have 
 - `stroke-linecap` (`butt`/`round`/`square` — how the very end of an open stroke is capped) and `stroke-linejoin` (`miter`/`round`/`bevel` — how two stroke segments meet at a corner).
 - `stroke-dasharray` (dashed/dotted line patterns) and `stroke-dashoffset` (shifting where along the pattern the dashes start).
 - `stroke-miterlimit` (controls the limit on ratio of miter length to stroke-width for miter joins, defaulting to SVG's spec default of 4).
-- `paint-order` (controls the order in which fill, stroke, and markers are drawn, e.g. drawing stroke underneath fill so a thick outline doesn't obscure the shape's interior). Fill and stroke can be freely reordered; markers always draw last no matter where `markers` appears in the value — asking for markers to draw earlier triggers a warning, and they're drawn last anyway.
+- `paint-order` controls the order in which fill, stroke, and markers are drawn. For example, `stroke markers fill` places markers above the stroke but below the fill.
 - `vector-effect="non-scaling-stroke"` (keeps a stroke's width constant in user space regardless of scaling transforms on the element or its ancestors).
 - `mix-blend-mode` (how overlapping colors combine — the same kind of "Multiply," "Screen," etc. blend modes found in image editors).
 
