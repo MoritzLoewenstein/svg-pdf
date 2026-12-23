@@ -244,6 +244,15 @@ describe('parseSvgDocument (text)', () => {
         expect(textsOf(doc)[0].text).toBe('  a   b  ');
     });
 
+    it('collapses spaces across nested spans without dropping the only separator', () => {
+        const doc = parseSvgDocument(`<svg viewBox="0 0 100 100">
+            <text> X<tspan> Y<tspan> Z </tspan></tspan>  W<tspan> </tspan></text>
+            <path id="p" d="M0 0H100"/><text><textPath href="#p">X<tspan> Y </tspan></textPath></text>
+        </svg>`);
+        expect(textsOf(doc).map((run) => run.text)).toEqual(['X', ' Y', ' Z ', 'W']);
+        expect(textPathsOf(doc).map((run) => run.text)).toEqual(['X', ' Y']);
+    });
+
     it('collapses whitespace by default (no xml:space)', () => {
         const doc = parseSvgDocument('<svg viewBox="0 0 100 100"><text>  a   b  </text></svg>');
         expect(textsOf(doc)[0].text).toBe('a b');
