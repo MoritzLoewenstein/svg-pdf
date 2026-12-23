@@ -162,6 +162,15 @@ describe('parseSvgDocument (gradients)', () => {
 });
 
 describe('parseSvgDocument (patterns)', () => {
+    it('normalizes percentage lengths in the effective object bounding box units', () => {
+        const doc = parseSvgDocument(`<svg viewBox="0 0 200 50">
+            <pattern id="base" patternUnits="userSpaceOnUse" width="25%" height="50%"><circle r="1"/></pattern>
+            <pattern id="p" href="#base" patternUnits="objectBoundingBox" x="-10%" y=".2"/>
+            <rect width="80" height="20" fill="url(#p)"/>
+        </svg>`);
+        expect(doc.patterns.get('p')).toMatchObject({ x: -0.1, y: 0.2, width: 0.25, height: 0.5 });
+    });
+
     it('resolves a <pattern> reference and walks its content', () => {
         const doc = parseSvgDocument(
             '<svg viewBox="0 0 100 100"><defs><pattern id="p" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="5" fill="red"/></pattern></defs><rect width="100" height="100" fill="url(#p)"/></svg>',

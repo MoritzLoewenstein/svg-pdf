@@ -1,4 +1,5 @@
 import { IDENTITY_MATRIX, type Matrix2D, parseTransformList } from '../geometry/matrix';
+import { num } from '../geometry/path';
 import { MAX_USE_DEPTH, resolveHref } from './refs';
 
 export type PatternUnits = 'objectBoundingBox' | 'userSpaceOnUse';
@@ -27,12 +28,6 @@ const parseUnits = (raw: string | null, fallback: PatternUnits): PatternUnits =>
           ? 'userSpaceOnUse'
           : 'objectBoundingBox';
 
-const num = (raw: string | null, fallback: number): number => {
-    if (raw === null) return fallback;
-    const parsed = parseFloat(raw);
-    return Number.isNaN(parsed) ? fallback : parsed;
-};
-
 /*
  * Resolves a <pattern> element's own attributes, chasing a single
  * `href="#other"` inheritance link for whichever attributes it doesn't set
@@ -44,30 +39,37 @@ export const resolvePatternAttrs = (
     el: Element,
     idMap: ReadonlyMap<string, Element>,
     visited: ReadonlySet<string>,
+    unitsOverride?: PatternUnits,
 ): PatternAttrs | null => {
     if (el.tagName.toLowerCase() !== 'pattern') return null;
 
     const id = el.getAttribute('id');
     const hrefId = resolveHref(el);
+    // Inherited lengths use the referencing pattern's units, even when the base declares different units.
+    const units =
+        unitsOverride ??
+        (el.hasAttribute('patternUnits')
+            ? parseUnits(el.getAttribute('patternUnits'), 'objectBoundingBox')
+            : undefined);
     let base: PatternAttrs | null = null;
     if (hrefId && !visited.has(hrefId) && visited.size < MAX_USE_DEPTH) {
         const baseEl = idMap.get(hrefId);
         if (baseEl) {
-            base = resolvePatternAttrs(baseEl, idMap, new Set(visited).add(id ?? hrefId));
+            base = resolvePatternAttrs(baseEl, idMap, new Set(visited).add(id ?? hrefId), units);
         }
     }
 
+    const patternUnits = units ?? base?.patternUnits ?? 'objectBoundingBox';
+    const basis = patternUnits === 'objectBoundingBox' ? 1 : undefined;
     return {
-        patternUnits: el.hasAttribute('patternUnits')
-            ? parseUnits(el.getAttribute('patternUnits'), 'objectBoundingBox')
-            : (base?.patternUnits ?? 'objectBoundingBox'),
+        patternUnits,
         patternContentUnits: el.hasAttribute('patternContentUnits')
             ? parseUnits(el.getAttribute('patternContentUnits'), 'userSpaceOnUse')
             : (base?.patternContentUnits ?? 'userSpaceOnUse'),
-        x: el.hasAttribute('x') ? num(el.getAttribute('x'), 0) : (base?.x ?? 0),
-        y: el.hasAttribute('y') ? num(el.getAttribute('y'), 0) : (base?.y ?? 0),
-        width: el.hasAttribute('width') ? num(el.getAttribute('width'), 0) : (base?.width ?? 0),
-        height: el.hasAttribute('height') ? num(el.getAttribute('height'), 0) : (base?.height ?? 0),
+        x: num(el.getAttribute('x'), base?.x ?? 0, basis),
+        y: num(el.getAttribute('y'), base?.y ?? 0, basis),
+        width: num(el.getAttribute('width'), base?.width ?? 0, basis),
+        height: num(el.getAttribute('height'), base?.height ?? 0, basis),
         patternTransform: el.hasAttribute('patternTransform')
             ? parseTransformList(el.getAttribute('patternTransform'))
             : (base?.patternTransform ?? IDENTITY_MATRIX),
