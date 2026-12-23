@@ -24,6 +24,30 @@ const textChildren = (el: Element): Node[] =>
                 ['tspan', 'a', 'textpath'].includes(node.nodeName.toLowerCase())),
     );
 
+// Trim the outer edges of a text flow, not every span. A boundary space belongs to the first run that supplied it.
+function whitespaceFor(root: Element) {
+    let last: Node | undefined;
+    const findLast = (el: Element): void => {
+        for (const node of Array.from(el.childNodes).reverse()) {
+            if (node.nodeType === 3 && /[^ \t\r\n]/.test(node.nodeValue ?? '')) last = node;
+            if (node.nodeType === 1 && ['tspan', 'a'].includes(node.nodeName.toLowerCase()))
+                findLast(node as Element);
+            if (last) return;
+        }
+    };
+    findLast(root);
+    let afterSpace = true;
+    return (node: Node, preserve: boolean): string => {
+        const raw = normalizeWhitespaceChars(node.nodeValue ?? '');
+        if (preserve) return raw;
+        let text = raw.replace(/ +/g, ' ');
+        if (afterSpace) text = text.replace(/^ /, '');
+        if (node === last) text = text.replace(/ $/, '');
+        if (text) afterSpace = node === last || text.endsWith(' ');
+        return text;
+    };
+}
+
 /*
  * Shared between an `<a>` encountered as an ordinary drawable element (via
  * `walkNode`) and one nested inside a `<text>` subtree (via
@@ -143,17 +167,13 @@ function walkTextPathElement(el: Element, inherited: ShapePaint, ctx: WalkContex
         lengthAdjustAttr === 'spacingAndGlyphs' ? 'spacingAndGlyphs' : 'spacing';
 
     let isFirstRun = true;
+    const whitespace = whitespaceFor(el);
     const walkSubtree = (subEl: Element, subInherited: ShapePaint): void => {
         const subPaint = resolvePaint(subEl, subInherited, ctx);
         const childNodes = textChildren(subEl);
-        childNodes.forEach((node, index) => {
+        childNodes.forEach((node) => {
             if (node.nodeType === 3) {
-                let raw = normalizeWhitespaceChars(node.nodeValue ?? '');
-                if (!subPaint.preserveWhitespace) {
-                    raw = raw.replace(/\s+/g, ' ');
-                    if (index === 0) raw = raw.replace(/^ /, '');
-                    if (index === childNodes.length - 1) raw = raw.replace(/ $/, '');
-                }
+                const raw = whitespace(node, subPaint.preserveWhitespace);
                 const runText = applyTextTransform(raw, subPaint.textTransform);
                 const drawing = paintForDrawing(subPaint);
                 const fill = resolveTextFillAndWarn(drawing, runText, ctx);
@@ -262,6 +282,7 @@ export function walkTextElement(
     cursorX: number,
     cursorY: number,
     isFirstInSequence: boolean,
+    whitespace = whitespaceFor(el),
 ): void {
     const tag = el.tagName.toLowerCase();
     if (tag === 'textpath') {
@@ -325,17 +346,10 @@ export function walkTextElement(
     const elIsFresh = isFirstInSequence || hasOwnX;
 
     const childNodes = textChildren(el);
-    childNodes.forEach((node, index) => {
+    childNodes.forEach((node) => {
         if (node.nodeType === 3) {
             // 3 = Node.TEXT_NODE (no `Node` global in a worker)
-            const raw = normalizeWhitespaceChars(node.nodeValue ?? '');
-            let text = raw;
-            if (!paint.preserveWhitespace) {
-                text = text.replace(/\s+/g, ' ');
-                // Only the leading edge of the very first node and the trailing edge of the very last node get trimmed — matches how a single merged run would only trim its own outer edges, while an interior boundary space next to a sibling element stays as a real separator.
-                if (index === 0) text = text.replace(/^ /, '');
-                if (index === childNodes.length - 1) text = text.replace(/ $/, '');
-            }
+            const text = whitespace(node, paint.preserveWhitespace);
             const runText = applyTextTransform(text, paint.textTransform);
             if (runText && fill) {
                 const isOwnFirstRun = firstChild;
@@ -386,7 +400,7 @@ export function walkTextElement(
             }
         } else if (node.nodeType === 1) {
             // 1 = Node.ELEMENT_NODE
-            walkTextElement(node as Element, paint, ctx, x, y, firstChild && elIsFresh);
+            walkTextElement(node as Element, paint, ctx, x, y, firstChild && elIsFresh, whitespace);
             firstChild = false;
         }
     });
