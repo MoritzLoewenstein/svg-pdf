@@ -30,6 +30,7 @@ const NON_RENDERED_CONTAINERS = new Set([
     'radialgradient',
     'clippath',
     'pattern',
+    'marker',
     'mask',
     // Its rules were already read into `cssRules` in a separate pass — walking it as regular content would be wrong (its text is CSS, not drawable).
     'style',
