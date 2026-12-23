@@ -1,4 +1,6 @@
+import { computePathBBox } from '../geometry/bbox';
 import {
+    IDENTITY_MATRIX,
     isIdentityMatrix,
     type Matrix2D,
     multiplyMatrix,
@@ -115,7 +117,13 @@ export const resolveClipPathFor = (el: Element, ctx: WalkContext): ResolvedClip 
         clipEl.getAttribute('clipPathUnits')?.toLowerCase() === 'objectboundingbox';
     let bboxMatrix: Matrix2D | null = null;
     if (isObjectBoundingBox) {
-        const bbox = computeShapeBBox(el, ctx.viewport);
+        let bbox = computeShapeBBox(el, ctx.viewport);
+        // A viewport's object box is the extent of its children, not its width and height.
+        if (!bbox && ['g', 'svg', 'symbol'].includes(el.tagName.toLowerCase())) {
+            const paths: string[] = [];
+            collectClipPaths(Array.from(el.children), ctx, paths, IDENTITY_MATRIX);
+            bbox = computePathBBox(paths.join(' '));
+        }
         if (!bbox) {
             ctx.warnings.push(
                 `clip-path="${clipPathAttr}" with clipPathUnits="objectBoundingBox" on a non-shape element is not supported and was skipped`,
@@ -134,7 +142,8 @@ export const resolveClipPathFor = (el: Element, ctx: WalkContext): ResolvedClip 
 
     const paths: string[] = [];
     const transform = parseTransformList(clipEl.getAttribute('transform'));
-    collectClipPaths(Array.from(clipEl.children), ctx, paths, transform);
+    const basis = isObjectBoundingBox ? { ...ctx, viewport: { width: 1, height: 1 } } : ctx;
+    collectClipPaths(Array.from(clipEl.children), basis, paths, transform);
 
     const clipRule = readPresentation(clipEl, 'clip-rule') === 'evenodd' ? 'evenodd' : 'nonzero';
     return { paths, clipRule, bboxMatrix };

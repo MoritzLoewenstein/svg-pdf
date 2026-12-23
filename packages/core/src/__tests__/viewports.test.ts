@@ -152,6 +152,20 @@ describe('parseSvgDocument (clip-path)', () => {
         expect(pushClip.paths).toHaveLength(1);
     });
 
+    it('clips referenced symbols against transformed content bounds in local units', () => {
+        const doc = parseSvgDocument(`<svg width="300" height="200">
+            <clipPath id="c" clipPathUnits="objectBoundingBox"><rect width="50%" height="100%"/></clipPath>
+            <symbol id="s" clip-path="url(#c)"><g transform="translate(7 9)"><rect width="40" height="30"/></g></symbol>
+            <use x="100" href="#s"/></svg>`);
+        expect(doc.instructions).toContainEqual(
+            expect.objectContaining({
+                type: 'pushClip',
+                bboxMatrix: { a: 40, b: 0, c: 0, d: 30, e: 7, f: 9 },
+                paths: ['M 0 0 H 0.5 V 1 H 0 Z'],
+            }),
+        );
+    });
+
     it('computes a bboxMatrix for clipPathUnits="objectBoundingBox"', () => {
         const doc = parseSvgDocument(
             '<svg viewBox="0 0 100 100"><defs><clipPath id="c" clipPathUnits="objectBoundingBox"><rect x="0" y="0" width="1" height="1"/></clipPath></defs><rect x="10" y="20" width="30" height="40" clip-path="url(#c)"/></svg>',

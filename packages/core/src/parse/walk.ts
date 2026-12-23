@@ -224,9 +224,11 @@ export function walkNode(
                             multiplyMatrix(useMatrix, accMatrix),
                         );
                         const viewportPaint = resolvePaint(referenced, paint, nextCtx);
-                        for (const child of Array.from(referenced.children)) {
-                            walkNode(child, viewportPaint, nextCtx, nextAccMatrix);
-                        }
+                        withClip(referenced, nextCtx, () => {
+                            for (const child of Array.from(referenced.children)) {
+                                walkNode(child, viewportPaint, nextCtx, nextAccMatrix);
+                            }
+                        });
                     });
                     if (clipViewport) ctx.instructions.push({ type: 'popClip' });
                 });
