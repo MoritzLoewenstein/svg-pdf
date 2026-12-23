@@ -381,9 +381,11 @@ export function walkNode(
                     ...ctx,
                     viewport: { width: childViewportWidth, height: childViewportHeight },
                 };
-                for (const child of Array.from(el.children)) {
-                    walkNode(child, paint, nextCtx, nextAccMatrix);
-                }
+                withClip(el, nextCtx, () => {
+                    for (const child of Array.from(el.children)) {
+                        walkNode(child, paint, nextCtx, nextAccMatrix);
+                    }
+                });
             });
             if (clipViewport) ctx.instructions.push({ type: 'popClip' });
         });
