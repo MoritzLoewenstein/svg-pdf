@@ -4,6 +4,25 @@ import { parseSvgDocument } from '..';
 import { shapesOf } from './helpers';
 
 describe('parseSvgDocument (nested svg)', () => {
+    it('intersects a nested SVG viewport with its explicit clip in viewBox units', () => {
+        const doc = parseSvgDocument(`<svg viewBox="0 0 100 100">
+            <clipPath id="c"><rect width="50%" height="5"/></clipPath>
+            <svg width="60" height="30" viewBox="0 0 20 10" clip-path="url(#c)">
+                <rect width="20" height="10"/>
+            </svg>
+        </svg>`);
+        expect(doc.instructions.map((i) => i.type)).toEqual([
+            'pushClip',
+            'pushMatrix',
+            'pushClip',
+            'shape',
+            'popClip',
+            'popMatrix',
+            'popClip',
+        ]);
+        expect(doc.instructions[2]).toMatchObject({ paths: ['M 0 0 H 10 V 5 H 0 Z'] });
+    });
+
     it('places a nested <svg> at its x/y offset and scales its viewBox to fit width/height', () => {
         const doc = parseSvgDocument(
             '<svg viewBox="0 0 400 200"><svg x="10" y="20" width="100" height="50" viewBox="0 0 50 25"><rect width="50" height="25" fill="#ff0000"/></svg></svg>',
