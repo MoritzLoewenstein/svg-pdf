@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> The SVG core fork has moved to [pdf-engines](https://github.com/MoritzLoewenstein/pdf-engines/tree/main/packages/svg-pdf). The libpdf adapter remains [upstream](https://github.com/delylabs/svg-pdf/tree/main/packages/libpdf).
+
 # @svg-pdf/libpdf
 
 Embeds an SVG document as real, sharp vector content into a PDF made with [`@libpdf/core`](https://libpdf.documenso.com/) — not a rasterized image, so it stays crisp at any zoom.

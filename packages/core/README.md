@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> The `@moritzloewenstein/svg-pdf` fork has moved to [pdf-engines](https://github.com/MoritzLoewenstein/pdf-engines/tree/main/packages/svg-pdf).
+
 # @moritzloewenstein/svg-pdf
 
 This is a patched fork of [`@svg-pdf/core`](https://github.com/delylabs/svg-pdf/tree/main/packages/core).

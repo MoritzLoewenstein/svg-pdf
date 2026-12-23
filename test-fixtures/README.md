@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> The SVG core fork has moved to [pdf-engines](https://github.com/MoritzLoewenstein/pdf-engines/tree/main/packages/svg-pdf).
+
 # Test fixtures
 
 ## `w3c-svg11/`

@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> Development of the `@moritzloewenstein/svg-pdf` fork has moved to [pdf-engines/packages/svg-pdf](https://github.com/MoritzLoewenstein/pdf-engines/tree/main/packages/svg-pdf). Please open [issues](https://github.com/MoritzLoewenstein/pdf-engines/issues) and pull requests there. The npm package name is unchanged.
+
 # svg-pdf
 
 This fork builds [`@moritzloewenstein/svg-pdf`](packages/core/README.md). Its shared renderer handles SVG parsing, paint, geometry and text layout in Node, workers and browsers. The jsPDF and PDFKit forks implement the drawing operations in their own `/svg` entry points. Both expose `renderSvg(doc, markup, { x, y, width, height, font? })` and return warnings synchronously.
