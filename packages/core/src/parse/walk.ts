@@ -8,6 +8,7 @@ import {
 } from '../geometry/matrix';
 import { computeViewBoxTransform } from '../geometry/viewBox';
 import { computeShapeBBox, num, shapeToPathData } from '../geometry/path';
+import { resolveCurrentColor } from '../style/color';
 import { resolvePaint } from '../style/paint';
 import { MAX_USE_DEPTH, resolveHref } from '../style/refs';
 import { readPresentation } from '../style/stylesheet';
@@ -140,6 +141,10 @@ export function walkNode(
         const y = num(el.getAttribute('y'), 0, ctx.viewport.height);
         const paint = resolvePaint(el, inherited, ctx);
         const useMatrix = multiplyMatrix(translateMatrix(x, y), transform);
+        const instance = {
+            root: referenced,
+            color: resolveCurrentColor(el, ctx.cssRules, ctx.instance),
+        };
 
         /*
          * A <symbol> only ever renders through a <use> (it's in
@@ -209,6 +214,7 @@ export function walkNode(
                         const nextCtx: WalkContext = {
                             ...ctx,
                             visitedUseIds: new Set(ctx.visitedUseIds).add(refId),
+                            instance,
                             viewport: { width: childViewportWidth, height: childViewportHeight },
                         };
                         const nextAccMatrix = multiplyMatrix(
@@ -230,6 +236,7 @@ export function walkNode(
                 const nextCtx: WalkContext = {
                     ...ctx,
                     visitedUseIds: new Set(ctx.visitedUseIds).add(refId),
+                    instance,
                 };
                 const nextAccMatrix = multiplyMatrix(useMatrix, accMatrix);
                 walkNode(referenced, paint, nextCtx, nextAccMatrix);

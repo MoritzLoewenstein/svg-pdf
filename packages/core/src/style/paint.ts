@@ -12,7 +12,7 @@ import type {
     TextTransform,
 } from '../types';
 import { parseFloats } from '../geometry/matrix';
-import { CSS_NAMED_COLORS, parseSvgColor, resolveCurrentColor } from './color';
+import { CSS_NAMED_COLORS, parseSvgColor, resolveCurrentColor, type RgbColor } from './color';
 import { resolveGradientDef, type GradientDef } from './gradient';
 import { URL_REF_RE } from './refs';
 import { type CssRule, readCssOnly, readPresentation } from './stylesheet';
@@ -105,6 +105,7 @@ export const DEFAULT_PAINT: ShapePaint = {
  * doesn't have to import the walker just for a type.
  */
 export interface PaintContext {
+    readonly instance?: { root: Element; color: RgbColor };
     readonly idMap: ReadonlyMap<string, Element>;
     readonly warnings: string[];
     readonly gradients: Map<string, GradientDef>;
@@ -273,7 +274,7 @@ export const resolvePaint = (el: Element, inherited: ShapePaint, ctx: PaintConte
         const raw = readPresentation(el, name, ctx.cssRules);
         if (raw === null) return currentValue;
         const trimmed = raw.trim();
-        if (trimmed === 'currentColor') return resolveCurrentColor(el, ctx.cssRules);
+        if (trimmed === 'currentColor') return resolveCurrentColor(el, ctx.cssRules, ctx.instance);
         if (trimmed.startsWith('url(')) {
             const refId = URL_REF_RE.exec(trimmed)?.[1];
             const refEl = refId ? ctx.idMap.get(refId) : undefined;

@@ -285,6 +285,7 @@ export const parseSvgColor = (value: string | null): RgbColor | null => {
 export const resolveCurrentColor = (
     el: Element,
     cssRules: readonly CssRule[] | undefined,
+    instance?: { root: Element; color: RgbColor },
 ): RgbColor => {
     let node: Element | null = el;
     while (node) {
@@ -293,6 +294,8 @@ export const resolveCurrentColor = (
             const parsed = parseSvgColor(raw);
             if (parsed) return parsed;
         }
+        // A use instance inherits from its host, not the original definition's parent.
+        if (node === instance?.root) return instance.color;
         const parent: Node | null = node.parentNode;
         node = parent && parent.nodeType === 1 ? (parent as Element) : null;
     }
