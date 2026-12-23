@@ -185,7 +185,8 @@ describe('parseSvgDocument (text)', () => {
 
     it('warns when text contains characters outside Latin/Latin-1', () => {
         const doc = parseSvgDocument('<svg viewBox="0 0 100 100"><text>你好</text></svg>');
-        expect(doc.warnings.some((w) => w.includes('outside the basic Latin'))).toBe(true);
+        expect(textsOf(doc)[0].text).toBe('你好');
+        expect(doc.warnings).toEqual([expect.stringContaining('may require a font')]);
     });
 
     it('skips drawing (without a crash) when fill is none', () => {
