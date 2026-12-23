@@ -8,7 +8,7 @@ import {
 } from '../geometry/matrix';
 import { computeViewBoxTransform } from '../geometry/viewBox';
 import { computeShapeBBox, num, shapeToPathData } from '../geometry/path';
-import { resolvePaint } from '../style/paint';
+import { paintForDrawing, resolvePaint } from '../style/paint';
 import { MAX_USE_DEPTH, resolveHref } from '../style/refs';
 import { readPresentation } from '../style/stylesheet';
 import type { PreserveAspectRatioMode, ShapePaint } from '../types';
@@ -428,7 +428,7 @@ export function walkNode(
     if (SHAPE_ELEMENTS.has(tag)) {
         const d = shapeToPathData(el, ctx.viewport);
         if (!d) return;
-        const resolvedPaint = resolvePaint(el, inherited, ctx);
+        const resolvedPaint = paintForDrawing(resolvePaint(el, inherited, ctx));
         /*
          * A <line> has zero area, so per spec its `fill` never paints anything,
          * no matter what it's set to (browsers never show one). Some PDF

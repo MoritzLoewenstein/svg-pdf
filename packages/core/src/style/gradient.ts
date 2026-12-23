@@ -181,7 +181,7 @@ export const resolveGradientDef = (
         : (base?.gradientTransform ?? IDENTITY_MATRIX);
 
     const ownStops = readGradientStops(el, cssRules);
-    warnUnsupportedStopOpacity(ownStops, warnings);
+    if (ownStops.length > 1) warnUnsupportedStopOpacity(ownStops, warnings);
     const stops = ownStops.length > 0 ? ownStops : (base?.stops ?? []);
 
     if (tag === 'lineargradient') {

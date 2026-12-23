@@ -267,6 +267,20 @@ export const applyTextTransform = (text: string, transform: TextTransform): stri
 export const hasUnencodableChar = (text: string): boolean =>
     Array.from(text).some((ch) => (ch.codePointAt(0) ?? 0) > 255);
 
+// Combine alpha at draw time because a child can override the color and paint opacity independently.
+export const paintForDrawing = (paint: ShapePaint): ShapePaint => {
+    const result = { ...paint };
+    for (const name of ['fill', 'stroke'] as const) {
+        const color = paint[name];
+        if (color && 'r' in color && 'alpha' in color && typeof color.alpha === 'number') {
+            const { r, g, b } = color;
+            result[name] = { r, g, b };
+            result[`${name}Opacity`] *= color.alpha;
+        }
+    }
+    return result;
+};
+
 // Resolves fill/stroke, falling back to `inherited` for anything unset on `el`.
 export const resolvePaint = (el: Element, inherited: ShapePaint, ctx: PaintContext): ShapePaint => {
     const resolveColorAttr = (name: string, currentValue: Paint): Paint => {
@@ -281,7 +295,11 @@ export const resolvePaint = (el: Element, inherited: ShapePaint, ctx: PaintConte
             if (refEl && refId && (refTag === 'lineargradient' || refTag === 'radialgradient')) {
                 const def = resolveGradientDef(refEl, ctx.idMap, ctx.cssRules, ctx.warnings);
                 if (!def || def.stops.length === 0) return null;
-                if (def.stops.length === 1) return def.stops[0].color;
+                if (def.stops.length === 1) {
+                    const { color, opacity } = def.stops[0];
+                    const solid = { ...color, alpha: opacity };
+                    return solid;
+                }
                 ctx.gradients.set(refId, def);
                 return { kind: 'gradient', gradientId: refId };
             }
