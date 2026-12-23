@@ -1,5 +1,5 @@
 {
-    "name": "@svg-pdf/core",
+    "name": "@moritzloewenstein/svg-pdf",
     "version": "0.1.1",
     "description": "SVG to real PDF vectors — not locked to one PDF library",
     "keywords": [
@@ -14,13 +14,10 @@
     "license": "MIT",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/delylabs/svg-pdf.git",
+        "url": "git+https://github.com/MoritzLoewenstein/svg-pdf.git",
         "directory": "packages/core"
     },
-    "homepage": "https://github.com/delylabs/svg-pdf#readme",
-    "bugs": {
-        "url": "https://github.com/delylabs/svg-pdf/issues"
-    },
+    "homepage": "https://github.com/MoritzLoewenstein/svg-pdf/tree/main-patched/packages/core#readme",
     "type": "module",
     "publishConfig": {
         "access": "public"
@@ -47,7 +44,8 @@
         "dist"
     ],
     "scripts": {
-        "build": "tsdown"
+        "build": "tsdown",
+        "prepack": "npm run build"
     },
     "dependencies": {
         "@xmldom/xmldom": "^0.9.10",

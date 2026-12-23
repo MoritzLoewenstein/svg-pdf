@@ -1,4 +1,6 @@
-# @svg-pdf/core
+# @moritzloewenstein/svg-pdf
+
+This is a patched fork of [`@svg-pdf/core`](https://github.com/delylabs/svg-pdf/tree/main/packages/core).
 
 Parses an SVG document into a flat instruction list that isn't tied to any specific PDF library — no DOM/canvas rendering involved, so it runs the same in Node, the browser, and a Web Worker.
 
@@ -7,13 +9,13 @@ On its own, this package doesn't produce a PDF file — it just reads SVG and ha
 ## Install
 
 ```
-npm install @svg-pdf/core
+npm install @moritzloewenstein/svg-pdf
 ```
 
 Also available as a standalone browser bundle (no build tool or npm install needed) via CDN:
 
 ```html
-<script src="https://unpkg.com/@svg-pdf/core"></script>
+<script src="https://unpkg.com/@moritzloewenstein/svg-pdf"></script>
 <script>
     const doc = SvgPdfCore.parseSvgDocument(svgText);
 </script>
@@ -22,7 +24,7 @@ Also available as a standalone browser bundle (no build tool or npm install need
 ## Usage
 
 ```ts
-import { parseSvgDocument } from '@svg-pdf/core';
+import { parseSvgDocument } from '@moritzloewenstein/svg-pdf';
 
 const doc = parseSvgDocument('<svg viewBox="0 0 100 100"><rect width="10" height="10"/></svg>');
 
@@ -36,7 +38,7 @@ console.log(doc.warnings); // anything the parser had to skip, with a plain-Engl
 
 Shapes and grouping (`<path>`, `<rect>`, `<circle>`, `<g>`, `<use>`, `<symbol>`, `<switch>`, nested `<svg>`, transforms), linear/radial gradients and `<pattern>`, `<marker>` (arrowheads and dots on line vertices), `<clipPath>`, fills/strokes/blending (`fill-rule`, dash patterns, `mix-blend-mode`, etc.), real CSS selector matching inside `<style>` (not just simple tag/class/id), best-effort `<text>` including `<textPath>`, `<image>` (including an SVG payload embedded inside another SVG), and `<a href>` link regions.
 
-There are a handful of documented limits too — some are deliberate design choices (e.g. `@libpdf/core`-specific constraints on adapters), some are features not implemented yet. The [supported-features doc](https://github.com/delylabs/svg-pdf/blob/main/docs/supported-features.md) in the repo has the full, up-to-date list of what's supported, what's out of scope and why, and what's not supported yet.
+See [supported features and limitations](https://github.com/MoritzLoewenstein/svg-pdf/blob/main-patched/docs/supported-features.md).
 
 ## License
 

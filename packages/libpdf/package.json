@@ -48,7 +48,7 @@
         "build": "tsdown"
     },
     "dependencies": {
-        "@svg-pdf/core": "^0.1.0"
+        "@svg-pdf/core": "file:../core"
     },
     "peerDependencies": {
         "@libpdf/core": "^0.4.1 || ^0.5.2"
