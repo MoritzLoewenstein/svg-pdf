@@ -67,7 +67,8 @@ const resolveInheritedStopColor = (
             node = (node as Element).parentNode;
             continue;
         }
-        if (trimmed === 'currentColor') return resolveCurrentColor(node as Element, cssRules);
+        if (trimmed.toLowerCase() === 'currentcolor')
+            return resolveCurrentColor(node as Element, cssRules);
         return parseSvgColor(raw) ?? CSS_NAMED_COLORS.black;
     }
     return CSS_NAMED_COLORS.black;
@@ -78,7 +79,7 @@ const resolveStopColor = (stopEl: Element, cssRules: readonly CssRule[] | undefi
     if (raw === null) return CSS_NAMED_COLORS.black;
     const trimmed = raw.trim();
     if (trimmed === 'inherit') return resolveInheritedStopColor(stopEl, cssRules);
-    if (trimmed === 'currentColor') return resolveCurrentColor(stopEl, cssRules);
+    if (trimmed.toLowerCase() === 'currentcolor') return resolveCurrentColor(stopEl, cssRules);
     return parseSvgColor(raw) ?? CSS_NAMED_COLORS.black;
 };
 

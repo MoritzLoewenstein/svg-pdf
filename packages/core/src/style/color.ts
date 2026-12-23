@@ -230,7 +230,7 @@ export const parseSvgColor = (value: string | null): RgbColor | null => {
     if (trimmed === '' || trimmed === 'none' || trimmed === 'transparent') {
         return null;
     }
-    if (trimmed === 'currentColor') return CSS_NAMED_COLORS.black;
+    if (trimmed.toLowerCase() === 'currentcolor') return CSS_NAMED_COLORS.black;
     if (trimmed.startsWith('#')) return parseHexColor(trimmed);
 
     const rgbMatch = trimmed.match(RGB_FN_RE);
@@ -289,7 +289,7 @@ export const resolveCurrentColor = (
     let node: Element | null = el;
     while (node) {
         const raw = readPresentation(node, 'color', cssRules);
-        if (raw !== null) {
+        if (raw !== null && raw.trim().toLowerCase() !== 'currentcolor') {
             const parsed = parseSvgColor(raw);
             if (parsed) return parsed;
         }

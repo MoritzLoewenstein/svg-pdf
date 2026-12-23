@@ -273,7 +273,7 @@ export const resolvePaint = (el: Element, inherited: ShapePaint, ctx: PaintConte
         const raw = readPresentation(el, name, ctx.cssRules);
         if (raw === null) return currentValue;
         const trimmed = raw.trim();
-        if (trimmed === 'currentColor') return resolveCurrentColor(el, ctx.cssRules);
+        if (trimmed.toLowerCase() === 'currentcolor') return resolveCurrentColor(el, ctx.cssRules);
         if (trimmed.startsWith('url(')) {
             const refId = URL_REF_RE.exec(trimmed)?.[1];
             const refEl = refId ? ctx.idMap.get(refId) : undefined;

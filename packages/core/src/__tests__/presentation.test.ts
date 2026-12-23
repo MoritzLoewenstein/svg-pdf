@@ -4,6 +4,15 @@ import { parseSvgDocument } from '..';
 import { shapesOf, textsOf } from './helpers';
 
 describe('parseSvgDocument (currentColor)', () => {
+    it('matches currentColor case-insensitively in paints and gradient stops', () => {
+        const doc = parseSvgDocument(`<svg viewBox="0 0 10 10" color="red">
+            <linearGradient id="g"><stop stop-color="CURRENTCOLOR"/><stop offset="1"/></linearGradient>
+            <rect width="10" height="10" color="currentColor" fill="currentcolor" stroke="url(#g)"/>
+        </svg>`);
+        expect(shapesOf(doc)[0].fill).toEqual({ r: 255, g: 0, b: 0 });
+        expect(doc.gradients.get('g')?.stops[0].color).toEqual({ r: 255, g: 0, b: 0 });
+    });
+
     it('resolves fill="currentColor" against the color set on the same element', () => {
         const doc = parseSvgDocument(
             '<svg viewBox="0 0 100 100"><rect width="10" height="10" fill="currentColor" color="#ff0000"/></svg>',
