@@ -11,7 +11,7 @@ import { computeShapeBBox, num, shapeToPathData } from '../geometry/path';
 import { resolvePaint } from '../style/paint';
 import { MAX_USE_DEPTH, resolveHref } from '../style/refs';
 import { readPresentation } from '../style/stylesheet';
-import type { PreserveAspectRatioMode, ShapePaint } from '../types';
+import type { PreserveAspectRatioMode, ShapeInstruction, ShapePaint } from '../types';
 import { SHAPE_ELEMENTS, withClip } from './clip';
 import type { WalkContext } from './context';
 import { emitMarkerInstructions } from './marker';
@@ -453,14 +453,29 @@ export function walkNode(
         const bbox = needsBBox ? computeShapeBBox(el, ctx.viewport) : null;
         withPush(transform, ctx, () => {
             withClip(el, ctx, () => {
-                ctx.instructions.push({
+                const shape: ShapeInstruction = {
                     type: 'shape',
                     d,
                     groupMatrix: elMatrix,
                     bbox,
                     ...paint,
-                });
+                };
+                const markerIndex = paint.paintOrder.indexOf('markers');
+                if (markerIndex === 2) ctx.instructions.push(shape);
+                const start = ctx.instructions.length;
                 emitMarkerInstructions(el, d, paint, ctx);
+                if (markerIndex === 0) ctx.instructions.push(shape);
+                if (markerIndex === 1) {
+                    // Split the shape only when markers actually separate its two paint layers.
+                    if (ctx.instructions.length === start) {
+                        ctx.instructions.push(shape);
+                        return;
+                    }
+                    const first = paint.paintOrder[0] === 'fill' ? 'fill' : 'stroke';
+                    const last = first === 'fill' ? 'stroke' : 'fill';
+                    if (paint[first]) ctx.instructions.splice(start, 0, { ...shape, [last]: null });
+                    if (paint[last]) ctx.instructions.push({ ...shape, [first]: null });
+                }
             });
         });
         return;
