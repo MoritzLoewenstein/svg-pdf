@@ -32,6 +32,20 @@ describe('parseSvgDocument (currentColor)', () => {
         expect(shapesOf(doc)[0].fill).toEqual({ r: 0, g: 0, b: 0 });
     });
 
+    it('resolves currentColor separately for each use instance, including nested uses', () => {
+        const doc = parseSvgDocument(`<svg viewBox="0 0 20 20">
+            <defs color="green">
+                <rect id="r" width="5" height="5" fill="currentColor"/>
+                <symbol id="s"><use href="#r"/></symbol>
+            </defs>
+            <use href="#r" color="red"/><use href="#s" x="10" color="blue"/>
+        </svg>`);
+        expect(shapesOf(doc).map((s) => s.fill)).toEqual([
+            { r: 255, g: 0, b: 0 },
+            { r: 0, g: 0, b: 255 },
+        ]);
+    });
+
     it('resolves stroke="currentColor" independently of fill', () => {
         const doc = parseSvgDocument(
             '<svg viewBox="0 0 100 100"><rect width="10" height="10" stroke="currentColor" color="#123456"/></svg>',
