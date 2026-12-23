@@ -178,6 +178,25 @@ describe('parseSvgDocument', () => {
         expect(shapesOf(doc)[1].dashArray).toBeNull();
     });
 
+    it.each(['symbol', 'svg'])(
+        'applies the referenced <%s> paint between use and its children',
+        (tag) => {
+            const doc = parseSvgDocument(`<svg viewBox="0 0 20 20">
+            <defs><${tag} id="s" fill="red" style="stroke:blue">
+                <rect width="10" height="10"/><circle r="4" fill="white"/>
+            </${tag}></defs>
+            <use href="#s" fill="black" stroke-width="3"/>
+        </svg>`);
+            const [rect, circle] = shapesOf(doc);
+            expect(rect).toMatchObject({
+                fill: { r: 255, g: 0, b: 0 },
+                stroke: { r: 0, g: 0, b: 255 },
+                strokeWidth: 3,
+            });
+            expect(circle.fill).toEqual({ r: 255, g: 255, b: 255 });
+        },
+    );
+
     it("draws a <symbol>'s children through <use> instead of skipping it as a non-rendered container", () => {
         const doc = parseSvgDocument(
             '<svg viewBox="0 0 100 100"><defs><symbol id="star" viewBox="0 0 20 20"><polygon points="10,1 19,19 1,19" fill="gold"/></symbol></defs><use href="#star" x="10" y="20" width="30" height="30"/></svg>',

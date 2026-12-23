@@ -160,6 +160,7 @@ export function walkNode(
         const establishesViewport = referencedTag === 'symbol' || referencedTag === 'svg';
 
         if (establishesViewport) {
+            if (readPresentation(referenced, 'display', ctx.cssRules)?.trim() === 'none') return;
             const useWidth = num(
                 el.getAttribute('width'),
                 num(referenced.getAttribute('width'), ctx.viewport.width, ctx.viewport.width),
@@ -215,8 +216,9 @@ export function walkNode(
                             symbolMatrix,
                             multiplyMatrix(useMatrix, accMatrix),
                         );
+                        const viewportPaint = resolvePaint(referenced, paint, nextCtx);
                         for (const child of Array.from(referenced.children)) {
-                            walkNode(child, paint, nextCtx, nextAccMatrix);
+                            walkNode(child, viewportPaint, nextCtx, nextAccMatrix);
                         }
                     });
                     if (clipViewport) ctx.instructions.push({ type: 'popClip' });
