@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> The `@moritzloewenstein/svg-pdf` fork has moved to [pdf-engines](https://github.com/MoritzLoewenstein/pdf-engines/tree/main/packages/svg-pdf).
+
 # @svg-pdf/core
 
 Parses an SVG document into a flat instruction list that isn't tied to any specific PDF library — no DOM/canvas rendering involved, so it runs the same in Node, the browser, and a Web Worker.

@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> Development of the `@moritzloewenstein/svg-pdf` fork has moved to [pdf-engines/packages/svg-pdf](https://github.com/MoritzLoewenstein/pdf-engines/tree/main/packages/svg-pdf). Please open [issues](https://github.com/MoritzLoewenstein/pdf-engines/issues) and pull requests there. The npm package name is unchanged.
+
 # svg-pdf
 
 `@svg-pdf/core` — a worker-safe SVG-to-PDF vector parser that isn't tied to any specific PDF library.
