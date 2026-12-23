@@ -196,6 +196,15 @@ describe('parseSvgDocument (text)', () => {
         expect(textsOf(doc)).toHaveLength(0);
     });
 
+    it('warns when an unsupported stroke is the only visible text paint', () => {
+        const doc = parseSvgDocument(`<svg viewBox="0 0 100 100">
+            <text fill="none" stroke="red"><tspan>A</tspan></text>
+            <text fill="none" stroke="red" stroke-width="0">B</text>
+        </svg>`);
+        expect(textsOf(doc)).toHaveLength(0);
+        expect(doc.warnings).toEqual([expect.stringContaining('stroke-only text was skipped')]);
+    });
+
     it('warns when text has a stroke (still drawn, just without one)', () => {
         const doc = parseSvgDocument(
             '<svg viewBox="0 0 100 100"><text stroke="#000000">Outlined</text></svg>',
