@@ -6,6 +6,7 @@ import {
     collectDirectText,
     hasUnencodableChar,
     normalizeWhitespaceChars,
+    paintForDrawing,
     parseLengthOrEmList,
     parseNumberList,
     resolvePaint,
@@ -135,7 +136,8 @@ function walkTextPathElement(el: Element, inherited: ShapePaint, ctx: WalkContex
                     if (index === childNodes.length - 1) raw = raw.replace(/ $/, '');
                 }
                 const runText = applyTextTransform(raw, subPaint.textTransform);
-                const fill = resolveTextFillAndWarn(subPaint, runText, ctx);
+                const drawing = paintForDrawing(subPaint);
+                const fill = resolveTextFillAndWarn(drawing, runText, ctx);
                 if (runText && fill && subPaint.visible) {
                     ctx.instructions.push({
                         type: 'textPath',
@@ -153,7 +155,7 @@ function walkTextPathElement(el: Element, inherited: ShapePaint, ctx: WalkContex
                         fontWeight: subPaint.fontWeight,
                         fontStyle: subPaint.fontStyle,
                         fill,
-                        fillOpacity: subPaint.fillOpacity,
+                        fillOpacity: drawing.fillOpacity,
                         textAnchor: paint.textAnchor,
                         letterSpacing: subPaint.letterSpacing,
                         wordSpacing: subPaint.wordSpacing,
@@ -273,7 +275,8 @@ export function walkTextElement(
         collectDirectText(el, paint.preserveWhitespace),
         paint.textTransform,
     );
-    const fill = resolveTextFillAndWarn(paint, warnText, ctx);
+    const drawing = paintForDrawing(paint);
+    const fill = resolveTextFillAndWarn(drawing, warnText, ctx);
 
     /*
      * `firstChild` tracks whether the run about to be processed is the first
@@ -334,7 +337,7 @@ export function walkTextElement(
                         fontWeight: paint.fontWeight,
                         fontStyle: paint.fontStyle,
                         fill,
-                        fillOpacity: paint.fillOpacity,
+                        fillOpacity: drawing.fillOpacity,
                         textAnchor: paint.textAnchor,
                         letterSpacing: paint.letterSpacing,
                         wordSpacing: paint.wordSpacing,

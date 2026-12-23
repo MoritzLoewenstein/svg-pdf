@@ -40,6 +40,29 @@ describe('parseSvgDocument (currentColor)', () => {
     });
 });
 
+describe('parseSvgDocument (color alpha)', () => {
+    it('combines inherited color alpha with independent paint and element opacities', () => {
+        const doc = parseSvgDocument(`<svg viewBox="0 0 20 20" fill="rgba(0,0,255,.2)">
+            <rect width="5" height="5" fill-opacity=".5" opacity=".5" stroke="rgba(255,0,0,50%)" stroke-opacity=".25"/>
+            <circle r="2" fill="red"/><text>A</text>
+        </svg>`);
+        const [rect, circle] = shapesOf(doc);
+        expect(rect.fill).toEqual({ r: 0, g: 0, b: 255 });
+        expect(rect.fillOpacity).toBeCloseTo(0.05);
+        expect(rect.strokeOpacity).toBe(0.0625);
+        expect(circle.fillOpacity).toBe(1);
+        expect(textsOf(doc)[0].fillOpacity).toBe(0.2);
+    });
+
+    it('combines stop color alpha with stop-opacity', () => {
+        const doc = parseSvgDocument(`<svg viewBox="0 0 20 20">
+            <linearGradient id="g"><stop stop-color="rgba(0,0,0,.5)" stop-opacity=".5"/><stop offset="1"/></linearGradient>
+            <circle r="5" fill="url(#g)"/>
+        </svg>`);
+        expect(doc.gradients.get('g')?.stops[0].opacity).toBe(0.25);
+    });
+});
+
 describe('parseSvgDocument (mix-blend-mode)', () => {
     it('parses mix-blend-mode from an inline style attribute', () => {
         const doc = parseSvgDocument(

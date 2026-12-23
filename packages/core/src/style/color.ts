@@ -264,6 +264,19 @@ export const parseSvgColor = (value: string | null): RgbColor | null => {
     return CSS_NAMED_COLORS[trimmed.toLowerCase()] ?? null;
 };
 
+export type PaintColor = RgbColor & { readonly alpha?: number };
+
+export const parsePaintColor = (value: string): PaintColor | null => {
+    const color = parseSvgColor(value);
+    if (!color) return null;
+    const raw = value.trim();
+    const parts = (RGB_FN_RE.exec(raw) ?? HSL_FN_RE.exec(raw))?.[1].split(',');
+    const alpha = parts?.[3]?.trim();
+    if (!alpha) return color;
+    const n = parseFloat(alpha) / (alpha.endsWith('%') ? 100 : 1);
+    return Number.isNaN(n) ? color : { ...color, alpha: Math.min(1, Math.max(0, n)) };
+};
+
 /*
  * `currentColor` refers to the CSS `color` property's computed value on the
  * element that uses it — a normal *inherited* CSS property, but a different
@@ -290,7 +303,7 @@ export const resolveCurrentColor = (
     while (node) {
         const raw = readPresentation(node, 'color', cssRules);
         if (raw !== null) {
-            const parsed = parseSvgColor(raw);
+            const parsed = parsePaintColor(raw);
             if (parsed) return parsed;
         }
         const parent: Node | null = node.parentNode;
