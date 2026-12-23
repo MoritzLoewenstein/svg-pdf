@@ -49,7 +49,18 @@ function resolveTextFillAndWarn(
     text: string,
     ctx: WalkContext,
 ): RgbColor | null {
-    if (paint.fill === null) return null;
+    if (paint.fill === null) {
+        if (
+            text &&
+            paint.visible &&
+            paint.stroke !== null &&
+            paint.strokeWidth > 0 &&
+            paint.strokeOpacity > 0
+        ) {
+            ctx.warnings.push('stroke on <text> is not supported and stroke-only text was skipped');
+        }
+        return null;
+    }
     let fill: RgbColor;
     if (typeof paint.fill === 'object' && 'kind' in paint.fill) {
         ctx.warnings.push(
