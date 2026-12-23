@@ -111,6 +111,17 @@ describe('parseSvgDocument (nested svg)', () => {
 });
 
 describe('parseSvgDocument (clip-path)', () => {
+    it('applies the clipPath transform after the child transform', () => {
+        const doc = parseSvgDocument(`<svg viewBox="0 0 100 100">
+            <clipPath id="c" transform="translate(10 3)"><path transform="scale(2)" d="M1 4L2 4L1 5Z"/></clipPath>
+            <rect width="100" height="100" clip-path="url(#c)"/>
+        </svg>`);
+        expect(doc.instructions[0]).toMatchObject({
+            type: 'pushClip',
+            paths: [expect.stringMatching(/^M 12 11 /)],
+        });
+    });
+
     it('emits pushClip/popClip around a clipped shape (userSpaceOnUse, the clipPathUnits default)', () => {
         const doc = parseSvgDocument(
             '<svg viewBox="0 0 100 100"><defs><clipPath id="c"><circle cx="50" cy="50" r="20"/></clipPath></defs><rect width="100" height="100" clip-path="url(#c)"/></svg>',

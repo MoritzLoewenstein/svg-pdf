@@ -1,5 +1,4 @@
 import {
-    IDENTITY_MATRIX,
     isIdentityMatrix,
     type Matrix2D,
     multiplyMatrix,
@@ -134,7 +133,8 @@ export const resolveClipPathFor = (el: Element, ctx: WalkContext): ResolvedClip 
     }
 
     const paths: string[] = [];
-    collectClipPaths(Array.from(clipEl.children), ctx, paths, IDENTITY_MATRIX);
+    const transform = parseTransformList(clipEl.getAttribute('transform'));
+    collectClipPaths(Array.from(clipEl.children), ctx, paths, transform);
 
     const clipRule = readPresentation(clipEl, 'clip-rule') === 'evenodd' ? 'evenodd' : 'nonzero';
     return { paths, clipRule, bboxMatrix };
