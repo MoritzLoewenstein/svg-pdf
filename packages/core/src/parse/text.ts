@@ -15,6 +15,14 @@ import { resolveHref } from '../style/refs';
 import type { ShapePaint } from '../types';
 import type { WalkContext } from './context';
 
+const textChildren = (el: Element): Node[] =>
+    Array.from(el.childNodes).filter(
+        (node) =>
+            node.nodeType === 3 ||
+            (node.nodeType === 1 &&
+                ['tspan', 'a', 'textpath'].includes(node.nodeName.toLowerCase())),
+    );
+
 /*
  * Shared between an `<a>` encountered as an ordinary drawable element (via
  * `walkNode`) and one nested inside a `<text>` subtree (via
@@ -125,7 +133,7 @@ function walkTextPathElement(el: Element, inherited: ShapePaint, ctx: WalkContex
     let isFirstRun = true;
     const walkSubtree = (subEl: Element, subInherited: ShapePaint): void => {
         const subPaint = resolvePaint(subEl, subInherited, ctx);
-        const childNodes = Array.from(subEl.childNodes);
+        const childNodes = textChildren(subEl);
         childNodes.forEach((node, index) => {
             if (node.nodeType === 3) {
                 let raw = normalizeWhitespaceChars(node.nodeValue ?? '');
@@ -302,7 +310,7 @@ export function walkTextElement(
     let firstChild = true;
     const elIsFresh = isFirstInSequence || hasOwnX;
 
-    const childNodes = Array.from(el.childNodes);
+    const childNodes = textChildren(el);
     childNodes.forEach((node, index) => {
         if (node.nodeType === 3) {
             // 3 = Node.TEXT_NODE (no `Node` global in a worker)

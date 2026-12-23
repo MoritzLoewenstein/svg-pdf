@@ -4,6 +4,16 @@ import { parseSvgDocument } from '..';
 import { shapesOf, textsOf, textPathsOf } from './helpers';
 
 describe('parseSvgDocument (text)', () => {
+    it('excludes descriptive elements from text content and flow', () => {
+        const doc = parseSvgDocument(`<svg viewBox="0 0 100 100">
+            <path id="p" d="M0 0H100"/>
+            <text><tspan><title>Title</title> A <desc>Description</desc></tspan></text>
+            <text><textPath href="#p"><metadata>Hidden</metadata>B</textPath></text>
+        </svg>`);
+        expect(textsOf(doc)).toMatchObject([{ text: 'A', startsNewChunk: true }]);
+        expect(textPathsOf(doc)).toMatchObject([{ text: 'B', startsNewChunk: true }]);
+    });
+
     it('parses a simple <text> with position, size, and fill', () => {
         const doc = parseSvgDocument(
             '<svg viewBox="0 0 100 100"><text x="10" y="20" font-size="14" fill="#ff0000">Hello</text></svg>',
