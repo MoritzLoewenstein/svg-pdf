@@ -101,6 +101,21 @@ describe('parseSvgDocument (gradients)', () => {
         expect(def?.stops).toHaveLength(2);
     });
 
+    it('keeps single-stop alpha independent of inherited fill and stroke opacity', () => {
+        const doc = parseSvgDocument(`<svg viewBox="0 0 20 20">
+            <linearGradient id="g"><stop stop-color="red" stop-opacity=".25"/></linearGradient>
+            <g fill="url(#g)" stroke="url(#g)">
+                <circle r="5" fill-opacity=".5"/>
+                <circle r="3" stroke-opacity=".25" fill="blue"/>
+            </g>
+        </svg>`);
+        expect(doc.warnings).toEqual([]);
+        expect(shapesOf(doc)).toMatchObject([
+            { fillOpacity: 0.125, strokeOpacity: 0.25 },
+            { fillOpacity: 1, strokeOpacity: 0.0625 },
+        ]);
+    });
+
     it("resolves a single-stop gradient directly to that stop's solid color", () => {
         const doc = parseSvgDocument(
             '<svg viewBox="0 0 100 100"><defs><linearGradient id="g"><stop offset="0" stop-color="#123456"/></linearGradient></defs><rect width="10" height="10" fill="url(#g)"/></svg>',

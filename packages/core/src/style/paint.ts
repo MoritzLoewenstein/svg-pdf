@@ -295,7 +295,11 @@ export const resolvePaint = (el: Element, inherited: ShapePaint, ctx: PaintConte
             if (refEl && refId && (refTag === 'lineargradient' || refTag === 'radialgradient')) {
                 const def = resolveGradientDef(refEl, ctx.idMap, ctx.cssRules, ctx.warnings);
                 if (!def || def.stops.length === 0) return null;
-                if (def.stops.length === 1) return def.stops[0].color;
+                if (def.stops.length === 1) {
+                    const { color, opacity } = def.stops[0];
+                    const solid = { ...color, alpha: opacity };
+                    return solid;
+                }
                 ctx.gradients.set(refId, def);
                 return { kind: 'gradient', gradientId: refId };
             }
